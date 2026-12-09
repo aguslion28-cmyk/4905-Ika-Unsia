@@ -1,3 +1,34 @@
- <?php $__env->startSection('title','Kartu Alumni Digital'); ?> <?php $__env->startSection('content'); ?><section class="panel page-panel"><h1>Kartu Alumni Digital</h1><p>Kartu alumni digital akan tersedia setelah profil diverifikasi oleh pengelola.</p><?php if('card'==='jobs'): ?> <?php $__currentLoopData = \App\Models\Job::where('is_published',true)->latest()->paginate(10); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><article class="list-item"><b><?php echo e($item->title); ?></b><small><?php echo e($item->company); ?> · <?php echo e($item->employment_type); ?> · <?php echo e($item->location); ?></small><p><?php echo e(Str::limit($item->description,220)); ?></p><?php if($item->apply_url): ?><a href="<?php echo e($item->apply_url); ?>" target="_blank" rel="noopener">Lamar pekerjaan →</a><?php endif; ?></article><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?> <?php elseif('card'==='business'): ?> <?php $__currentLoopData = \App\Models\Business::where('is_published',true)->where('is_verified',true)->latest()->paginate(12); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><article class="list-item"><b><?php echo e($item->name); ?></b><small><?php echo e($item->category); ?></small><p><?php echo e($item->description); ?></p><?php if($item->website): ?><a href="<?php echo e($item->website); ?>" target="_blank" rel="noopener">Kunjungi usaha →</a><?php endif; ?></article><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?> <?php elseif('card'==='events'): ?> <?php $__currentLoopData = \App\Models\Event::where('is_published',true)->orderBy('starts_at')->paginate(10); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><article class="list-item"><b><?php echo e($item->title); ?></b><small><?php echo e($item->starts_at->format('d M Y H:i')); ?> · <?php echo e($item->location); ?></small><p><?php echo e($item->description); ?></p></article><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?> <?php elseif('card'==='about'): ?><p><?php echo e(\App\Models\OrganizationSetting::where('key','about_description')->value('value')); ?></p><?php elseif('card'==='card'): ?><?php if(auth()->guard()->check()): ?><p>Kartu alumni digital memerlukan verifikasi data oleh pengelola.</p><?php else: ?><a href="<?php echo e(route('login')); ?>">Masuk untuk mengakses kartu alumni.</a><?php endif; ?> <?php else: ?><p>Modul forum diskusi siap dikembangkan untuk topik, komentar, dan moderasi.</p><?php endif; ?></section><?php $__env->stopSection(); ?>
+<?php $__env->startSection('title','Kartu Alumni Digital'); ?>
+<?php $__env->startSection('content'); ?>
+<section class="panel page-panel card-page">
+ <div class="panel-head no-print">
+  <div>
+   <h1>Kartu Alumni Digital</h1>
+   <p class="card-sub">Data kartu diambil otomatis dari profil alumni Anda.</p>
+  </div>
+  <div class="actions">
+   <a class="btn outline small" href="<?php echo e(route('profile.edit')); ?>">Edit Profil</a>
+   <button type="button" class="btn cyan small" onclick="window.print()">Cetak Kartu</button>
+  </div>
+ </div>
+
+ <div class="member-card" style="background-image:url('<?php echo e(asset('images/card-template.jpg')); ?>')">
+  <?php if($profile?->photo): ?>
+   <img class="member-card-photo" src="<?php echo e(asset('storage/'.$profile->photo)); ?>" alt="<?php echo e($user->name); ?>">
+  <?php endif; ?>
+  <div class="member-card-name"><?php echo e($user->name); ?></div>
+  <div class="member-card-role"><?php echo e($profile?->program_studi ?: 'Program Studi belum diisi'); ?></div>
+  <div class="member-card-number">Nomor Anggota : <?php echo e($profile?->nim ?: '-'); ?></div>
+  <div class="member-card-address">Domisili : <?php echo e($profile?->domisili ?: '-'); ?></div>
+ </div>
+
+ <div class="card-meta no-print">
+  <div class="list-item"><small>Nama</small><b><?php echo e($user->name); ?></b></div>
+  <div class="list-item"><small>Nomor Anggota (NIM)</small><b><?php echo e($profile?->nim ?: '-'); ?></b></div>
+  <div class="list-item"><small>Program Studi</small><b><?php echo e($profile?->program_studi ?: '-'); ?></b></div>
+  <div class="list-item"><small>Alamat Domisili</small><b><?php echo e($profile?->domisili ?: '-'); ?></b></div>
+ </div>
+</section>
+<?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\4905BARJAS\Downloads\IKA_UNSIA_LARAVEL13_PHP84_STARTER\ika-unsia-laravel\resources\views/pages/card.blade.php ENDPATH**/ ?>

@@ -10,7 +10,7 @@ Route::view('/agenda','pages.events')->name('events.index');
 Route::view('/forum','pages.forum')->name('forum.index');
 Route::middleware('guest')->group(function(){Route::get('/masuk',[AuthController::class,'loginForm'])->name('login');Route::post('/masuk',[AuthController::class,'login'])->name('login.store');Route::get('/daftar',[AuthController::class,'registerForm'])->name('register');Route::post('/daftar',[AuthController::class,'register'])->name('register.store');});
 Route::post('/keluar',[AuthController::class,'logout'])->middleware('auth')->name('logout');
-Route::middleware('auth')->group(function(){Route::get('/profil',[ProfileController::class,'edit'])->name('profile.edit');Route::put('/profil',[ProfileController::class,'update'])->name('profile.update');Route::view('/kartu-alumni','pages.card')->name('alumni.card');});
+Route::middleware('auth')->group(function(){Route::get('/profil',[ProfileController::class,'edit'])->name('profile.edit');Route::put('/profil',[ProfileController::class,'update'])->name('profile.update');Route::get('/kartu-alumni',[ProfileController::class,'card'])->name('alumni.card');});
 Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin,superadmin,manager'])->group(function(){
  Route::get('/',[AdminController::class,'index'])->name('index');
  Route::post('/lowongan',[AdminController::class,'storeJob'])->name('jobs.store');

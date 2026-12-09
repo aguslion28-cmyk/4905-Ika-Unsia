@@ -1,1 +1,33 @@
-@extends('layouts.app') @section('title','Kartu Alumni Digital') @section('content')<section class="panel page-panel"><h1>Kartu Alumni Digital</h1><p>Kartu alumni digital akan tersedia setelah profil diverifikasi oleh pengelola.</p>@if('card'==='jobs') @foreach(\App\Models\Job::where('is_published',true)->latest()->paginate(10) as $item)<article class="list-item"><b>{{$item->title}}</b><small>{{$item->company}} · {{$item->employment_type}} · {{$item->location}}</small><p>{{Str::limit($item->description,220)}}</p>@if($item->apply_url)<a href="{{$item->apply_url}}" target="_blank" rel="noopener">Lamar pekerjaan →</a>@endif</article>@endforeach @elseif('card'==='business') @foreach(\App\Models\Business::where('is_published',true)->where('is_verified',true)->latest()->paginate(12) as $item)<article class="list-item"><b>{{$item->name}}</b><small>{{$item->category}}</small><p>{{$item->description}}</p>@if($item->website)<a href="{{$item->website}}" target="_blank" rel="noopener">Kunjungi usaha →</a>@endif</article>@endforeach @elseif('card'==='events') @foreach(\App\Models\Event::where('is_published',true)->orderBy('starts_at')->paginate(10) as $item)<article class="list-item"><b>{{$item->title}}</b><small>{{$item->starts_at->format('d M Y H:i')}} · {{$item->location}}</small><p>{{$item->description}}</p></article>@endforeach @elseif('card'==='about')<p>{{\App\Models\OrganizationSetting::where('key','about_description')->value('value')}}</p>@elseif('card'==='card')@auth<p>Kartu alumni digital memerlukan verifikasi data oleh pengelola.</p>@else<a href="{{route('login')}}">Masuk untuk mengakses kartu alumni.</a>@endauth @else<p>Modul forum diskusi siap dikembangkan untuk topik, komentar, dan moderasi.</p>@endif</section>@endsection
+@extends('layouts.app')
+@section('title','Kartu Alumni Digital')
+@section('content')
+<section class="panel page-panel card-page">
+ <div class="panel-head no-print">
+  <div>
+   <h1>Kartu Alumni Digital</h1>
+   <p class="card-sub">Data kartu diambil otomatis dari profil alumni Anda.</p>
+  </div>
+  <div class="actions">
+   <a class="btn outline small" href="{{ route('profile.edit') }}">Edit Profil</a>
+   <button type="button" class="btn cyan small" onclick="window.print()">Cetak Kartu</button>
+  </div>
+ </div>
+
+ <div class="member-card" style="background-image:url('{{ asset('images/card-template.jpg') }}')">
+  @if($profile?->photo)
+   <img class="member-card-photo" src="{{ asset('storage/'.$profile->photo) }}" alt="{{ $user->name }}">
+  @endif
+  <div class="member-card-name">{{ $user->name }}</div>
+  <div class="member-card-role">{{ $profile?->program_studi ?: 'Program Studi belum diisi' }}</div>
+  <div class="member-card-number">Nomor Anggota : {{ $profile?->nim ?: '-' }}</div>
+  <div class="member-card-address">Domisili : {{ $profile?->domisili ?: '-' }}</div>
+ </div>
+
+ <div class="card-meta no-print">
+  <div class="list-item"><small>Nama</small><b>{{ $user->name }}</b></div>
+  <div class="list-item"><small>Nomor Anggota (NIM)</small><b>{{ $profile?->nim ?: '-' }}</b></div>
+  <div class="list-item"><small>Program Studi</small><b>{{ $profile?->program_studi ?: '-' }}</b></div>
+  <div class="list-item"><small>Alamat Domisili</small><b>{{ $profile?->domisili ?: '-' }}</b></div>
+ </div>
+</section>
+@endsection
